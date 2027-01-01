@@ -1087,6 +1087,7 @@ public class GameMenu implements MenuCallback, FCLBridgeCallback {
 
     @Override
     public void onLog(String log) {
+        PrizrakSplash.onLog(log);
         if (fclBridge != null) {
             if (log.contains("version string:") || log.contains("OR:") || log.contains("ERROR:") || log.contains("INTERNAL ERROR:")) {
                 return;
