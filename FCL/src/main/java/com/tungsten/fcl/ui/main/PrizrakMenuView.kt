@@ -26,18 +26,16 @@ class PrizrakMenuView(context: Context, private val action: (String) -> Unit) : 
         head.addView(image(R.drawable.prizrak_title).apply { contentDescription = "PRIZRAK CRAFT" },
             LinearLayout.LayoutParams(px(170), px(65)))
         column.addView(head)
-        listOf("PLAY" to "▶", "VERSIONS" to "◆", "MODS" to "✚", "SETTINGS" to "⚙").forEachIndexed { i, (name, icon) ->
+        listOf("PLAY" to "▶", "VERSIONS" to "◆", "MODS" to "✚", "VISUAL" to "★", "SETTINGS" to "⚙").forEachIndexed { i, (name, icon) ->
             val b = button("$icon    $name", name, 18f)
-            column.addView(b, LinearLayout.LayoutParams(px(230), 0, 1f).apply { topMargin = px(8) })
+            column.addView(b, LinearLayout.LayoutParams(px(230), 0, 1f).apply { topMargin = px(6) })
             b.alpha = 0f
             b.translationX = -px(260).toFloat()
             b.animate().alpha(1f).translationX(0f).setStartDelay(150L * i + 200).setDuration(500).start()
         }
         addView(column, LayoutParams(px(250), -1).apply { setMargins(px(20), px(10), 0, px(16)) })
-        addView(button("Аккаунт", "ACCOUNT", 14f), LayoutParams(px(110), px(40), Gravity.TOP or Gravity.END)
-            .apply { setMargins(0, px(12), px(72), 0) })
-        // Открывает обычный экран FCL (управление, сеть и прочее)
-        addView(button("≡", "CLASSIC", 20f), LayoutParams(px(48), px(40), Gravity.TOP or Gravity.END)
+        // Показывает или прячет боковые панели FCL
+        addView(button("≡", "PANELS", 20f), LayoutParams(px(48), px(40), Gravity.TOP or Gravity.END)
             .apply { setMargins(0, px(12), px(12), 0) })
     }
 
@@ -74,10 +72,8 @@ class PrizrakMenuView(context: Context, private val action: (String) -> Unit) : 
             }
             false
         }
-        setOnClickListener { if (id == "CLASSIC") setShownFromButton() else action(id) }
+        setOnClickListener { action(id) }
     }
-
-    private fun setShownFromButton() = setShown(false)
 
     /** Сатурн: вращающаяся полосатая сфера, кольца и звёзды. */
     private class SaturnView(context: Context) : View(context) {
