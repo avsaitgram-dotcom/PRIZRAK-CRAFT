@@ -279,6 +279,32 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
                         home.isSelected = true
                     }
                 }
+                val prizrak = com.tungsten.fcl.ui.main.PrizrakMenuView(this@MainActivity) { action ->
+                    when (action) {
+                        "PLAY" -> if (Profiles.getSelectedVersion() == null) download.isSelected = true
+                                  else start.performClick()
+                        "VERSIONS" -> android.app.AlertDialog.Builder(this@MainActivity)
+                            .setItems(arrayOf("Мои версии", "Установить версию (1.12.2, 1.21…)")) { _, i ->
+                                if (i == 0) versionCard.performClick() else download.isSelected = true
+                                Unit
+                            }.show()
+                        "MODS" -> android.app.AlertDialog.Builder(this@MainActivity)
+                            .setItems(arrayOf("Моды выбранной версии", "Установить Forge / Fabric / NeoForge", "Скачать моды")) { _, i ->
+                                if (i == 0) manage.isSelected = true else download.isSelected = true
+                                Unit
+                            }.show()
+                        "SETTINGS" -> setting.isSelected = true
+                        "ACCOUNT" -> account.performClick()
+                    }
+                    Unit
+                }
+                root.addView(prizrak, androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-1, -1))
+                title.bringToFront()
+                uiLayout.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
+                    override fun onPageSelected(position: Int) {
+                        uiLayout.post { prizrak.setShown(uiManager.currentUI === uiManager.mainUI) }
+                    }
+                })
                 uiManager.init()
                 // 滑动切换页面时同步左侧菜单高亮与标题（复用 setSelected 触发 onSelect 的机制）
                 uiManager.pageSelectedListener = { position ->
