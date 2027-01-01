@@ -279,27 +279,63 @@ class MainActivity : FCLActivity(), OnSelectListener, View.OnClickListener {
                         home.isSelected = true
                     }
                 }
-                val prizrak = com.tungsten.fcl.ui.main.PrizrakMenuView(this@MainActivity) { action ->
-                    when (action) {
-                        "PLAY" -> if (Profiles.getSelectedVersion() == null) download.isSelected = true
-                                  else start.performClick()
-                        "VERSIONS" -> android.app.AlertDialog.Builder(this@MainActivity)
-                            .setItems(arrayOf("Мои версии", "Установить версию (1.12.2, 1.21…)")) { _, i ->
-                                if (i == 0) versionCard.performClick() else download.isSelected = true
-                                Unit
-                            }.show()
-                        "MODS" -> android.app.AlertDialog.Builder(this@MainActivity)
-                            .setItems(arrayOf("Моды выбранной версии", "Установить Forge / Fabric / NeoForge", "Скачать моды")) { _, i ->
-                                if (i == 0) manage.isSelected = true else download.isSelected = true
-                                Unit
-                            }.show()
-                        "SETTINGS" -> setting.isSelected = true
-                        "ACCOUNT" -> account.performClick()
+                val prefs = getSharedPreferences("prizrak", MODE_PRIVATE)
+                var prizrakView: com.tungsten.fcl.ui.main.PrizrakMenuView? = null
+                // Меню поверх панелей FCL; если панели включены, меню встаёт между ними
+                val applyPanels = {
+                    prizrakView?.let {
+                        val panels = prefs.getBoolean("panels", false)
+                        it.translationZ = if (panels) 0f else 100f * resources.displayMetrics.density
+                        it.setPadding(if (panels) leftMenu.width else 0, 0, if (panels) rightMenu.width else 0, 0)
                     }
                     Unit
                 }
+                val togglePanels = {
+                    prefs.edit().putBoolean("panels", !prefs.getBoolean("panels", false)).apply()
+                    applyPanels()
+                }
+                val openDownload = { tab: Int ->
+                    download.isSelected = true
+                    uiLayout.postDelayed({
+                        uiManager.downloadUI.tabLayout.getTabAt(tab)?.let { uiManager.downloadUI.tabLayout.selectTab(it) }
+                    }, 300)
+                    Unit
+                }
+                fun menu(title: String, items: Array<String>, pick: (Int) -> Unit) {
+                    android.app.AlertDialog.Builder(this@MainActivity).setTitle(title)
+                        .setItems(items) { _, i -> pick(i) }.show()
+                }
+                val prizrak = com.tungsten.fcl.ui.main.PrizrakMenuView(this@MainActivity) { action ->
+                    when (action) {
+                        "PLAY" -> if (Profiles.getSelectedVersion() == null) openDownload(0) else { start.performClick() }
+                        "VERSIONS" -> menu("Версии", arrayOf("Мои версии", "Установить версию (1.12.2, 1.21…)")) { i ->
+                            if (i == 0) { versionCard.performClick() } else openDownload(0)
+                        }
+                        "MODS" -> menu("Моды", arrayOf("Моды выбранной версии", "Установить Forge / Fabric / NeoForge", "Скачать моды")) { i ->
+                            if (i == 0) { manage.isSelected = true } else openDownload(if (i == 1) 0 else 2)
+                        }
+                        "VISUAL" -> menu("PRIZRAK VISUAL", arrayOf("Шейдеры", "Текстуры", "Моды графики и оптимизации", "Установленное в версии")) { i ->
+                            if (i == 3) { manage.isSelected = true } else openDownload(intArrayOf(5, 3, 2)[i])
+                        }
+                        "SETTINGS" -> menu("Настройки", arrayOf(
+                            "👤 Аккаунт: " + accountName.text,
+                            if (prefs.getBoolean("panels", false)) "Боковые панели: ВКЛ (выключить)" else "Боковые панели: ВЫКЛ (включить)",
+                            "Настройки лаунчера")) { i ->
+                            when (i) {
+                                0 -> { account.performClick() }
+                                1 -> togglePanels()
+                                else -> { setting.isSelected = true }
+                            }
+                        }
+                        "PANELS" -> togglePanels()
+                    }
+                    Unit
+                }
+                prizrakView = prizrak
                 root.addView(prizrak, androidx.constraintlayout.widget.ConstraintLayout.LayoutParams(-1, -1))
                 title.bringToFront()
+                title.translationZ = 101f * resources.displayMetrics.density
+                uiLayout.post { applyPanels() }
                 uiLayout.registerOnPageChangeCallback(object : androidx.viewpager2.widget.ViewPager2.OnPageChangeCallback() {
                     override fun onPageSelected(position: Int) {
                         uiLayout.post { prizrak.setShown(uiManager.currentUI === uiManager.mainUI) }

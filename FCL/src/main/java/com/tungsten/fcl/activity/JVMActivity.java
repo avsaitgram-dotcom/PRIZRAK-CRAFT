@@ -125,6 +125,9 @@ public class JVMActivity extends FCLActivity implements TextureView.SurfaceTextu
         }
 
         addContentView(menu.getLayout(), new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (menu instanceof com.tungsten.fcl.control.GameMenu) {
+            com.tungsten.fcl.control.PrizrakSplash.show(this);
+        }
 
         applyMaxRefreshRatePolicy();
         DisplayManager displayManager = (DisplayManager) getSystemService(Context.DISPLAY_SERVICE);
